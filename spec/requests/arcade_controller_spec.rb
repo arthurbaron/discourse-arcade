@@ -396,4 +396,72 @@ RSpec.describe ArcadeController do
       expect(response.status).to eq(403)
     end
   end
+
+  describe "#hall_of_fame" do
+    fab!(:third) { Fabricate(:user) }
+
+    before { freeze_time Time.utc(2026, 12, 18, 12, 0) }
+
+    def score_for(user, value, at:, on: game)
+      run = ArcadeRun.issue!(user, on)
+      ArcadeScore.create!(
+        user_id: user.id,
+        arcade_game_id: on.id,
+        arcade_run_id: run.id,
+        score: value,
+        created_at: at,
+      )
+    end
+
+    # The whole point: a record set months ago is still the record, whatever
+    # this month's board says.
+    it "names the all-time holder, not this month's leader" do
+      score_for(rival, 9_000, at: Time.utc(2026, 9, 12, 20, 0))
+      score_for(player, 300, at: 1.hour.ago)
+
+      sign_in(player)
+      get "/arcade/api/hall-of-fame.json"
+      expect(response.status).to eq(200)
+
+      record = response.parsed_body["records"].find { |r| r["slug"] == game.slug }
+      expect(record["username"]).to eq(rival.username)
+      expect(record["score"]).to eq(9_000)
+      expect(record["held_since"]).to eq("2026-09-12")
+      expect(record["days_held"]).to eq(97)
+      expect(record["is_you"]).to eq(false)
+    end
+
+    it "gives a tied record to whoever got there first" do
+      score_for(third, 500, at: 2.days.ago)
+      score_for(rival, 500, at: 5.days.ago)
+
+      sign_in(rival)
+      get "/arcade/api/hall-of-fame.json"
+
+      record = response.parsed_body["records"].first
+      expect(record["username"]).to eq(rival.username)
+      expect(record["is_you"]).to eq(true)
+    end
+
+    it "leaves out games nobody has played and games that are switched off" do
+      off =
+        ArcadeGame.create!(
+          slug: "offgame",
+          name: "Off Game",
+          entry_path: "offgame/index.html",
+          max_plausible_score: 10_000,
+          enabled: false,
+        )
+      score_for(player, 100, at: 1.day.ago, on: off)
+
+      sign_in(player)
+      get "/arcade/api/hall-of-fame.json"
+      expect(response.parsed_body["records"]).to eq([])
+    end
+
+    it "is for signed-in members only" do
+      get "/arcade/api/hall-of-fame.json"
+      expect(response.status).to eq(403)
+    end
+  end
 end

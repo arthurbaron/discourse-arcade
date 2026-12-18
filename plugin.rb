@@ -19,6 +19,9 @@ register_svg_icon "trophy"
 # The admin stats link. Registering it is what puts it in the icon sprite at
 # all; see the note on "gamepad" below for what happens when one is missing.
 register_svg_icon "chart-bar"
+# The way into the Hall of fame, so it reads as a different honour from the
+# season's trophy.
+register_svg_icon "crown"
 
 # Keep this even though nothing in this plugin renders it. The heading moved to a
 # real emoji, so it looked unused and got removed once, which silently emptied
@@ -73,6 +76,7 @@ after_initialize do
     get "/arcade/g/:slug" => "arcade_page#index"
     get "/arcade/stats" => "arcade_page#index"
     get "/arcade/season" => "arcade_page#index"
+    get "/arcade/hall-of-fame" => "arcade_page#index"
 
     # JSON API. Namespaced under /api so it can never collide with a game slug.
     get "/arcade/api/games" => "arcade#index"
@@ -81,6 +85,7 @@ after_initialize do
     post "/arcade/api/runs/:token" => "arcade#submit_score"
     delete "/arcade/api/scores/:id" => "arcade#destroy_score"
     get "/arcade/api/season" => "arcade#season"
+    get "/arcade/api/hall-of-fame" => "arcade#hall_of_fame"
 
     # Admin JSON lives with the rest of the plugin's API rather than under
     # /admin/plugins, so it can never shadow Discourse's own plugin routes.

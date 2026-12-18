@@ -85,6 +85,42 @@ class ArcadeController < ApplicationController
            }
   end
 
+  # GET /arcade/api/hall-of-fame
+  #
+  # The all-time record of every game, one holder each. Asked for because the
+  # monthly reset left the records only as a line under each game's board, and
+  # the people who set them deserve a page of their own. Games that are switched
+  # off or have never been played are left out rather than shown empty.
+  def hall_of_fame
+    today = ArcadePeriod.zone.today
+
+    records =
+      ArcadeGame.listed.filter_map do |game|
+        entry = game.leaderboard(limit: 1, within: nil).first
+        next if entry.nil?
+
+        user = entry.user
+        held_since = entry.created_at.in_time_zone(ArcadePeriod.zone).to_date
+
+        {
+          slug: game.slug,
+          name: game.name,
+          thumbnail_url: game.thumbnail_url,
+          score_unit: game.score_unit,
+          score: entry.score,
+          username: user&.username,
+          # Larger than the leaderboard's, because the avatar is the centrepiece
+          # of the card rather than a marker in a row.
+          avatar_url: user&.avatar_template&.gsub("{size}", "144"),
+          is_you: entry.user_id == current_user.id,
+          held_since: held_since.iso8601,
+          days_held: (today - held_since).to_i,
+        }
+      end
+
+    render json: { records: records }
+  end
+
   # GET /arcade/api/season
   def season
     standings = ArcadeSeason.standings

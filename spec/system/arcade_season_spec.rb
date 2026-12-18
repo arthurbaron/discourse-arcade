@@ -138,4 +138,23 @@ RSpec.describe "Arcade months and season", type: :system do
     # This month has started but is not a result yet, so it gets no card.
     expect(page).to have_no_css(".arcade-month-card", text: ArcadePeriod.label(ArcadePeriod.current_month))
   end
+
+  it "honours each game's record holder in the hall of fame" do
+    add_score(rival, 9_000, at: last_month)
+    add_score(player, 400, at: 1.minute.ago)
+
+    visit "/arcade"
+    find(".arcade-fame-link").click
+
+    expect(page).to have_css(".arcade-fame-page")
+    card = find(".arcade-fame-card", text: game.name)
+    expect(card).to have_text(rival.username)
+    expect(card).to have_text("9000")
+    expect(card).to have_text("Held since")
+    expect(card).to have_css(".arcade-fame-crown svg.d-icon-crown")
+
+    # The card is a way into the game: a record is an invitation to break it.
+    card.click
+    expect(page).to have_current_path("/arcade/g/#{game.slug}")
+  end
 end

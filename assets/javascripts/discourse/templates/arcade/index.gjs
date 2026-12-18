@@ -15,14 +15,20 @@ export default <template>
           Beat the high score. Every score is tied to your account.
         {{/if}}
       </p>
-      {{#if @controller.period}}
-        <LinkTo @route="arcade.season" class="arcade-season-link">
-          {{icon "trophy"}}
-          Season
-          {{@controller.period.season_label}}
-          standings
+      <div class="arcade-head-links">
+        {{#if @controller.period}}
+          <LinkTo @route="arcade.season" class="arcade-season-link">
+            {{icon "trophy"}}
+            Season
+            {{@controller.period.season_label}}
+            standings
+          </LinkTo>
+        {{/if}}
+        <LinkTo @route="arcade.hall-of-fame" class="arcade-fame-link">
+          {{icon "crown"}}
+          Hall of fame
         </LinkTo>
-      {{/if}}
+      </div>
     </div>
 
     {{#if @controller.hasGames}}

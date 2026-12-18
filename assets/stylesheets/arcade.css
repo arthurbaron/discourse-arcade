@@ -47,11 +47,18 @@
 
 /* Same quiet pill as the admin statistics link, but in the flow under the
    intro: the season table is for everyone, so it sits where everyone reads. */
-.arcade-season-link {
+.arcade-head-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5em;
+  margin-top: 0.75em;
+}
+
+.arcade-season-link,
+.arcade-fame-link {
   display: inline-flex;
   align-items: center;
   gap: 0.4em;
-  margin-top: 0.75em;
   padding: 0.35em 0.75em;
   border: 1px solid var(--primary-low);
   border-radius: 4px;
@@ -59,12 +66,14 @@
   color: var(--primary-medium);
 }
 
-.arcade-season-link:hover {
+.arcade-season-link:hover,
+.arcade-fame-link:hover {
   border-color: var(--primary-medium);
   color: var(--primary);
 }
 
-.arcade-season-link .d-icon {
+.arcade-season-link .d-icon,
+.arcade-fame-link .d-icon {
   width: 0.9em;
   height: 0.9em;
 }
@@ -841,4 +850,121 @@
   .arcade-bar-col {
     flex: 0 0 1.9em;
   }
+}
+
+/* ── Hall of fame ──────────────────────────────────────── */
+
+.arcade-fame-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+  gap: 1em;
+}
+
+/* Ceremony through scale and quiet, not effects: one centred column, the score
+   as the loudest thing on the card, and the theme's accent only on the ring and
+   the crown. A glow or gradient here would read as a sales page, not an honour. */
+.arcade-fame-card {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.35em;
+  padding: 1em 1em 1.25em;
+  border: 1px solid var(--primary-low);
+  border-radius: 8px;
+  background: var(--secondary);
+  color: var(--primary);
+  text-align: center;
+}
+
+.arcade-fame-card:hover {
+  border-color: var(--tertiary);
+  color: var(--primary);
+}
+
+/* Your own record gets the same accent border as a hovered card, permanently. */
+.arcade-fame-card.is-you {
+  border-color: var(--tertiary);
+}
+
+.arcade-fame-game {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5em;
+  align-self: stretch;
+  padding-bottom: 0.75em;
+  margin-bottom: 0.6em;
+  border-bottom: 1px solid var(--primary-low);
+}
+
+.arcade-fame-thumb {
+  width: 40px;
+  height: 22px;
+  object-fit: contain;
+}
+
+.arcade-fame-game-name {
+  font-size: 0.85em;
+  font-weight: 600;
+  color: var(--primary-medium);
+}
+
+.arcade-fame-holder {
+  position: relative;
+  margin-bottom: 0.3em;
+}
+
+/* A gap in the background colour between avatar and ring, so the ring reads as
+   a frame rather than a border stuck to the photo. */
+.arcade-fame-avatar {
+  display: block;
+  width: 72px;
+  height: 72px;
+  border-radius: 50%;
+  box-shadow:
+    0 0 0 3px var(--secondary),
+    0 0 0 5px var(--tertiary);
+}
+
+.arcade-fame-crown {
+  position: absolute;
+  right: -4px;
+  bottom: -2px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 26px;
+  height: 26px;
+  border-radius: 50%;
+  border: 2px solid var(--secondary);
+  background: var(--tertiary);
+  color: var(--secondary);
+}
+
+.arcade-fame-crown .d-icon {
+  width: 13px;
+  height: 13px;
+}
+
+.arcade-fame-name {
+  font-weight: 600;
+}
+
+.arcade-fame-score {
+  font-size: 1.9em;
+  font-weight: 700;
+  line-height: 1.1;
+  font-variant-numeric: tabular-nums;
+}
+
+.arcade-fame-unit {
+  font-size: 0.42em;
+  font-weight: 400;
+  color: var(--primary-medium);
+}
+
+.arcade-fame-since {
+  margin-top: 0.2em;
+  font-size: 0.78em;
+  color: var(--primary-medium);
 }
