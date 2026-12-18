@@ -22,6 +22,12 @@ export default class ArcadeGameController extends Controller {
   @tracked period = null;
   @tracked allTimeRecord = null;
   @tracked lastMonthWinner = null;
+  @tracked allTimeLeaderboard = [];
+  @tracked yourBestAllTime = null;
+  @tracked yourRankAllTime = null;
+  // "month" or "allTime". The month is the default: the monthly race is the
+  // competition, the all-time board is there for whoever is chasing a record.
+  @tracked tab = "month";
 
   setup(model) {
     this.game = model.game;
@@ -32,6 +38,36 @@ export default class ArcadeGameController extends Controller {
     this.period = model.period || null;
     this.allTimeRecord = model.all_time_record || null;
     this.lastMonthWinner = model.last_month_winner || null;
+    this.allTimeLeaderboard = model.all_time_leaderboard || [];
+    this.yourBestAllTime = model.your_best_all_time;
+    this.yourRankAllTime = model.your_rank_all_time;
+    this.tab = "month";
+  }
+
+  get isAllTime() {
+    return this.tab === "allTime";
+  }
+
+  // What the list and the stats under the game show, for whichever tab is open.
+  get shownLeaderboard() {
+    return this.isAllTime ? this.allTimeLeaderboard : this.leaderboard;
+  }
+
+  get hasShownScores() {
+    return this.shownLeaderboard.length > 0;
+  }
+
+  get shownBest() {
+    return this.isAllTime ? this.yourBestAllTime : this.yourBest;
+  }
+
+  get shownRank() {
+    return this.isAllTime ? this.yourRankAllTime : this.yourRank;
+  }
+
+  @action
+  showTab(tab) {
+    this.tab = tab;
   }
 
   get recordToBeat() {
@@ -51,6 +87,11 @@ export default class ArcadeGameController extends Controller {
     if (payload.all_time_record !== undefined) {
       this.allTimeRecord = payload.all_time_record;
     }
+    if (payload.all_time_leaderboard !== undefined) {
+      this.allTimeLeaderboard = payload.all_time_leaderboard;
+      this.yourBestAllTime = payload.your_best_all_time;
+      this.yourRankAllTime = payload.your_rank_all_time;
+    }
 
     // Replaced rather than mutated, so the template picks the new count up.
     if (payload.plays_count !== undefined) {
@@ -68,6 +109,8 @@ export default class ArcadeGameController extends Controller {
             type: "DELETE",
           });
           this.leaderboard = payload.leaderboard || [];
+          this.allTimeLeaderboard = payload.all_time_leaderboard || [];
+          this.allTimeRecord = payload.all_time_record || null;
         } catch (e) {
           popupAjaxError(e);
         }

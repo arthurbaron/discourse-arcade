@@ -73,6 +73,11 @@ class ArcadeController < ApplicationController
              leaderboard: serialize_leaderboard(game),
              your_best: game.personal_best_for(current_user.id)&.score,
              your_rank: game.rank_for(current_user.id),
+             # Behind the "All time" tab. Asked for from the forum: with only the
+             # record shown, nobody could see who was second or third all-time.
+             all_time_leaderboard: serialize_leaderboard(game, within: nil),
+             your_best_all_time: game.personal_best_for(current_user.id, within: nil)&.score,
+             your_rank_all_time: game.rank_for(current_user.id, within: nil),
              # The board resets monthly, so these two are what keep a great
              # score in view once its month is over. Without the all-time line
              # the reset reads to whoever set the record as "your record is gone".
@@ -182,6 +187,9 @@ class ArcadeController < ApplicationController
              # the stat sits there reading zero next to a score that just landed.
              plays_count: game.plays_count,
              leaderboard: serialize_leaderboard(game),
+             all_time_leaderboard: serialize_leaderboard(game, within: nil),
+             your_best_all_time: all_time_best&.score,
+             your_rank_all_time: game.rank_for(current_user.id, within: nil),
              all_time_record: serialize_first(game.leaderboard(limit: 1, within: nil)),
            }
   end
@@ -194,7 +202,15 @@ class ArcadeController < ApplicationController
     score.reject!(reason: params[:reason].presence || "Removed by staff", moderator: current_user)
     ArcadeRecordHolders.clear!
 
-    render json: { success: true, leaderboard: serialize_leaderboard(score.arcade_game) }
+    game = score.arcade_game
+
+    # A pulled score leaves both boards, since it is the same score on each.
+    render json: {
+             success: true,
+             leaderboard: serialize_leaderboard(game),
+             all_time_leaderboard: serialize_leaderboard(game, within: nil),
+             all_time_record: serialize_first(game.leaderboard(limit: 1, within: nil)),
+           }
   end
 
   private
@@ -207,9 +223,10 @@ class ArcadeController < ApplicationController
     ArcadeGame.listed.find_by(slug: params[:slug]) || raise(Discourse::NotFound)
   end
 
-  def serialize_leaderboard(game)
+  # This month by default; within: nil is the all-time board behind the tab.
+  def serialize_leaderboard(game, within: ArcadePeriod.current_range)
     size = SiteSetting.arcade_leaderboard_size.to_i
-    game.leaderboard(limit: size).each_with_index.map do |score, index|
+    game.leaderboard(limit: size, within: within).each_with_index.map do |score, index|
       serialize_entry(score, index + 1)
     end
   end

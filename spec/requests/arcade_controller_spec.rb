@@ -315,6 +315,13 @@ RSpec.describe ArcadeController do
       expect(body["all_time_record"]["score"]).to eq(9_000)
       expect(body["last_month_winner"]["username"]).to eq(rival.username)
       expect(body["period"]).to include("key" => "2026-10", "label" => "October 2026")
+
+      # The "All time" tab: last month's score is still on it, ranked first.
+      expect(body["all_time_leaderboard"].map { |e| e["username"] }).to eq(
+        [rival.username, player.username],
+      )
+      expect(body["your_best_all_time"]).to eq(300)
+      expect(body["your_rank_all_time"]).to eq(2)
     end
 
     it "gives the card this month's best and this month's leader" do

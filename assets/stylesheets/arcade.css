@@ -349,6 +349,40 @@
   color: var(--primary);
 }
 
+/* Two equal halves of one control rather than two links, so it reads as one
+   board seen two ways. The accent marks the open half only. */
+.arcade-lb-tabs {
+  display: flex;
+  margin: 0 0 0.75em;
+  border: 1px solid var(--primary-low);
+  border-radius: 5px;
+  overflow: hidden;
+}
+
+.arcade-lb-tab {
+  flex: 1 1 0;
+  padding: 0.4em 0.75em;
+  border: 0;
+  background: transparent;
+  font-size: 0.82em;
+  color: var(--primary-medium);
+  cursor: pointer;
+}
+
+.arcade-lb-tab + .arcade-lb-tab {
+  border-left: 1px solid var(--primary-low);
+}
+
+.arcade-lb-tab:hover {
+  color: var(--primary);
+}
+
+.arcade-lb-tab.is-active {
+  background: var(--tertiary-very-low);
+  color: var(--primary);
+  font-weight: 600;
+}
+
 .arcade-side-period {
   font-size: 0.8em;
   font-weight: normal;

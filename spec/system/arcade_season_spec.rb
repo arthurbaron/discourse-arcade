@@ -157,4 +157,33 @@ RSpec.describe "Arcade months and season", type: :system do
     card.click
     expect(page).to have_current_path("/arcade/g/#{game.slug}")
   end
+
+  # Asked for from the forum: the record alone does not say who is second or
+  # third all-time. The tab shows the whole all-time board, and the stats under
+  # the game follow it, so a rank never sits beside the wrong list.
+  it "switches the board and the stats to all time and back" do
+    add_score(rival, 9_000, at: last_month)
+    add_score(third, 5_000, at: last_month)
+    add_score(player, 400, at: 1.minute.ago)
+
+    visit "/arcade/g/#{game.slug}"
+
+    side = find(".arcade-game-side")
+    expect(side.all(".arcade-lb-row").map { |r| r.find(".arcade-lb-name").text }).to eq([player.username])
+    expect(find(".arcade-stats")).to have_text(/rank this month/i)
+
+    click_button "All time"
+
+    expect(side).to have_css(".arcade-leaderboard-all-time")
+    expect(side.all(".arcade-lb-row").map { |r| r.find(".arcade-lb-name").text }).to eq(
+      [rival.username, third.username, player.username],
+    )
+    expect(side).to have_no_text("To beat this month")
+    expect(find(".arcade-stats")).to have_text(/all-time rank/i)
+    expect(find(".arcade-stats")).to have_text("3")
+
+    click_button "This month"
+    expect(side).to have_no_css(".arcade-leaderboard-all-time")
+    expect(side).to have_text("To beat this month 400")
+  end
 end
