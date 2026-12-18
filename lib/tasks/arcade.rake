@@ -200,6 +200,28 @@ ARCADE_GAMES = [
     min_run_seconds: 1,
     position: 14,
   },
+  {
+    slug: "boxingday",
+    name: "Boxing Day",
+    # Seasonal: switched on by hand for the holidays, off again afterwards.
+    enabled: false,
+    tagline: "Every chimney wants a box.",
+    entry_path: "boxingday/index.html",
+    thumbnail: "boxingday.webp",
+    score_direction: "high",
+    score_unit: "presents",
+    # Simulated against the real game: a bot with perfect timing that also
+    # corrects for the wind averages 89 presents, with a best of 444 over 300
+    # runs. A good human-like player (timing off by two frames on average)
+    # has a median of 39 and a best of 93. The perfect bot's scores tail off
+    # like a coin that keeps landing heads, so 2,000 is out of reach for
+    # anything but a tampered client.
+    max_plausible_score: 2_000,
+    # A delivery can land about a second into the run, so this stays low, as
+    # with Stack.
+    min_run_seconds: 1,
+    position: 15,
+  },
 ].freeze
 
 desc "Create or update the arcade game catalogue"

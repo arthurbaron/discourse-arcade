@@ -35,6 +35,7 @@ RSpec.describe ArcadeGame, type: :task do
     expect(ArcadeGame.find_by(slug: "debris").enabled).to eq(false)
     expect(ArcadeGame.find_by(slug: "darts").enabled).to eq(false)
     expect(ArcadeGame.find_by(slug: "stack").enabled).to eq(false)
+    expect(ArcadeGame.find_by(slug: "boxingday").enabled).to eq(false)
     expect(ArcadeGame.find_by(slug: "penalty").enabled).to eq(true)
   end
 

@@ -295,6 +295,14 @@ RSpec.describe "Arcade games", type: :system do
     expect(expect_single_score).to be >= 0
   end
 
+  it "Boxing Day reports a score once three houses go without a present" do
+    open_game("boxingday/index.html")
+
+    # Never taps, so every house scrolls past undelivered and the third one
+    # brings the sleigh down.
+    expect(expect_single_score).to eq(0)
+  end
+
   it "Darts reports a score after fifteen darts" do
     open_game("darts/index.html")
 
